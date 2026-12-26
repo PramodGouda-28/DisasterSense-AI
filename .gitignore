@@ -1,0 +1,96 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Jupyter and editor files
+.ipynb_checkpoints/
+.vscode/
+.DS_Store
+
+# Datasets and temporary data
+dataset/
+uploads/
+sample_images_backup/
+backups/
+.ipynb_checkpoints/
+
+# Local database
+*.sqlite3
+*.db
+
+# Temporary and backup files
+*.backup*
+*.tmp
+*.log
+
+# Experimental model checkpoints
+notebooks/models/
+notebooks/evaluation_results/
+
+# Large audit outputs
+evaluation_results/DisasterSense_High_Resolution_Audit.pdf
+evaluation_results/DisasterSense_All_Remaining_Audit_Images.pdf
+
+# Local development environment
+.env
+
+# Experimental and unused model files
+models/disastersense_calibration_config.json
+models/disastersense_fusion_config_backup_62_38.json
+models/disastersense_fusion_config_final_baseline.json
+models/disastersense_image_model.keras
+models/disastersense_selected_image_model.keras
+models/efficientnetb0_finetuned_best.keras
+models/mobilenetv2_*.keras
+models/image_model_metadata.json
+
+# Exclude evaluation files by default
+evaluation_results/*
+
+# Keep only the final 71:29 evaluation summary
+!evaluation_results/current_71_29_test_reevaluation_20261213_084450/
+evaluation_results/current_71_29_test_reevaluation_20261213_084450/*
+!evaluation_results/current_71_29_test_reevaluation_20261213_084450/evaluation_summary.json
+
+# Exclude notebooks by default
+notebooks/*
+
+# Keep the final training and evaluation notebook
+!notebooks/04_Final_Model_Training_and_Evaluation.ipynb
+
+# Dataset sample images - check redistribution permission first
+paper_figures/figure_3_samples/
+
+# Flask application backups and generated files
+flask_app/*.backup*
+flask_app/__pycache__/
+flask_app/evaluation_results/
+flask_app/sample_images/
+
+# Integration backups and temporary files
+integration/**/__pycache__/
+integration/**/*.backup
+integration/logs/
+integration/**/tests/
+
+# Exclude demo images
+sample_images/
+
+# Exclude unrelated project files
+.github/modernize/
+documentation/
+database/
+sample_image_descriptions.txt
+review_records.sqlite3
+
+# Root-level experimental scripts
+/*.py
+
+# GPU worker backup
+integration/gpu_worker/server_windows_backup.py

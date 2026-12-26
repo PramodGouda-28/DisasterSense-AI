@@ -1,0 +1,16 @@
+{
+    "fusion_method": "probability_level_fusion",
+    "image_model": "EfficientNetB0 Frozen",
+    "text_model": "TF-IDF + Logistic Regression",
+    "image_weight": 0.71,
+    "text_weight": 0.29,
+    "validation_accuracy": 0.661479,
+    "validation_macro_f1": 0.56635,
+    "classes": [
+        "little_or_no_damage",
+        "mild_damage",
+        "severe_damage"
+    ],
+    "validation_records": 514,
+    "selection_metric": "macro_f1"
+}

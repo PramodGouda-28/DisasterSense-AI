@@ -1,0 +1,1061 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#07162d">
+
+    <title>DisasterSense AI | Disaster Assessment</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* Human verification controls */
+
+        .human-review-controls {
+            width: 100%;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(148, 163, 184, 0.18);
+        }
+
+        .review-status-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .review-status-label {
+            color: #aabbd0;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .review-status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 12px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.10);
+            color: #dbeafe;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .review-status-badge.confirmed {
+            border-color: rgba(52, 211, 153, 0.35);
+            background: rgba(16, 185, 129, 0.12);
+            color: #6ee7b7;
+        }
+
+        .review-status-badge.flagged {
+            border-color: rgba(251, 191, 36, 0.35);
+            background: rgba(245, 158, 11, 0.12);
+            color: #fcd34d;
+        }
+
+        .review-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .review-action-button {
+            min-height: 42px;
+            padding: 10px 16px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            font: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.18s ease,
+                        opacity 0.18s ease,
+                        background 0.18s ease,
+                        border-color 0.18s ease;
+        }
+
+        .review-action-button:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .review-action-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .confirm-review-button {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: rgba(52, 211, 153, 0.35);
+            color: #6ee7b7;
+        }
+
+        .confirm-review-button:hover:not(:disabled) {
+            background: rgba(16, 185, 129, 0.24);
+        }
+
+        .flag-review-button {
+            background: rgba(245, 158, 11, 0.12);
+            border-color: rgba(251, 191, 36, 0.35);
+            color: #fcd34d;
+        }
+
+        .flag-review-button:hover:not(:disabled) {
+            background: rgba(245, 158, 11, 0.21);
+        }
+
+        .review-message {
+            min-height: 18px;
+            margin: 10px 0 0;
+            color: #aabbd0;
+            font-size: 0.82rem;
+        }
+
+        /* Sidebar navigation: display one page at a time */
+        .page-view[hidden] {
+            display: none !important;
+        }
+
+        .page-view {
+            width: 100%;
+        }
+
+        @media (max-width: 560px) {
+            .review-status-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .review-actions {
+                flex-direction: column;
+            }
+
+            .review-action-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a class="brand" href="#">
+            <span class="brand-mark">◆</span>
+
+            <span>
+                <strong>DisasterSense <em>AI</em></strong>
+
+                <small>
+                    Multimodal Disaster Assessment &
+                    Emergency Response Prioritization
+                </small>
+            </span>
+        </a>
+
+        <nav class="side-nav">
+
+            <a class="nav-link active" href="#top">
+                <span class="nav-icon">⌂</span>
+                Overview
+            </a>
+
+            <a class="nav-link" href="#assessment">
+                <span class="nav-icon">＋</span>
+                New Assessment
+            </a>
+
+            <a class="nav-link" href="#resultsSection">
+                <span class="nav-icon">◷</span>
+                Assessment Results
+            </a>
+            <a class="nav-link" href="#reviewDashboard">
+               <span class="nav-icon">☷</span>
+                Human Review
+            </a>
+
+            <a class="nav-link" href="#modelDashboard">
+                <span class="nav-icon">▥</span>
+            Model Performance
+            </a>
+            <a class="nav-link" href="#about">
+                <span class="nav-icon">ⓘ</span>
+                About
+            </a>
+
+        </nav>
+
+        <div class="sidebar-art">
+            <div class="art-glow"></div>
+            <div class="art-building"></div>
+        </div>
+
+        <div class="sidebar-foot">
+            AI-assisted decision support
+            <br>
+            <span>Human verification required</span>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="top">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div class="page-title">
+
+                <span class="title-symbol">▰</span>
+
+                <div>
+                    <h1>Multimodal Disaster Assessment</h1>
+
+                    <p>
+                        Analyze disaster imagery and incident descriptions
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="nav-status">
+                <span class="status-dot"></span>
+                AI SYSTEM ONLINE
+            </div>
+
+        </header>
+
+        <!-- OVERVIEW PAGE -->
+        <section class="page-view" id="overviewPage">
+            <section class="overview-hero panel" aria-labelledby="overviewTitle">
+                <div class="overview-copy">
+                    <div class="eyebrow">AI-POWERED DISASTER RESPONSE SUPPORT</div>
+                    <h2 id="overviewTitle">Welcome to DisasterSense AI</h2>
+                    <p class="overview-lead">Multimodal disaster assessment and emergency response prioritization system.</p>
+                    <p class="overview-description">Use the sidebar to create a new assessment, view assessment results, monitor human verification, or review model performance.</p>
+                    <a class="overview-primary-link" href="#assessment">＋ Start New Assessment <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="overview-visual" aria-hidden="true">
+                    <div class="overview-orbit orbit-one"></div>
+                    <div class="overview-orbit orbit-two"></div>
+                    <div class="overview-core">DS<span>AI</span></div>
+                    <div class="overview-signal signal-one">IMAGE</div>
+                    <div class="overview-signal signal-two">TEXT</div>
+                    <div class="overview-signal signal-three">RESPONSE</div>
+                </div>
+            </section>
+
+            <section class="overview-feature-grid" aria-label="Platform features">
+                <a class="overview-feature-card" href="#assessment">
+                    <span class="feature-icon">＋</span>
+                    <span class="feature-title">New Assessment</span>
+                    <span class="feature-description">Submit disaster imagery and incident details for AI-assisted analysis.</span>
+                    <span class="feature-link">Start assessment →</span>
+                </a>
+                <a class="overview-feature-card" href="#resultsSection">
+                    <span class="feature-icon">◷</span>
+                    <span class="feature-title">Assessment Results</span>
+                    <span class="feature-description">Review model predictions, confidence values, evidence and response guidance.</span>
+                    <span class="feature-link">View results →</span>
+                </a>
+                <a class="overview-feature-card" href="#reviewDashboard">
+                    <span class="feature-icon">☷</span>
+                    <span class="feature-title">Human Review</span>
+                    <span class="feature-description">Monitor confirmation, flagged cases and pending assessment reviews.</span>
+                    <span class="feature-link">Open review dashboard →</span>
+                </a>
+                <a class="overview-feature-card" href="#modelDashboard">
+                    <span class="feature-icon">▥</span>
+                    <span class="feature-title">Model Performance</span>
+                    <span class="feature-description">Compare offline validation and test metrics across the three models.</span>
+                    <span class="feature-link">View model metrics →</span>
+                </a>
+            </section>
+        </section>
+
+        <!-- NEW ASSESSMENT PAGE -->
+        <section class="page-view" id="assessmentPage" hidden>
+
+        <!-- ASSESSMENT FORM -->
+        <section class="assessment-panel panel" id="assessment">
+
+            <form id="assessmentForm">
+
+                <div class="input-grid">
+
+                    <!-- IMAGE UPLOAD -->
+                    <div class="input-card">
+
+                        <div class="card-heading">
+                            <span class="heading-icon">▣</span>
+                            <h2>Upload Disaster Image</h2>
+                        </div>
+
+                        <label for="imageInput"
+                               class="upload-area"
+                               id="uploadArea">
+
+                            <span class="upload-symbol">＋</span>
+
+                            <strong>Choose a disaster image</strong>
+
+                            <span>
+                                Click to browse or drag an image here
+                            </span>
+
+                            <small>
+                                PNG, JPG, JPEG, WEBP · Maximum 10 MB
+                            </small>
+
+                        </label>
+
+                        <input
+                            type="file"
+                            id="imageInput"
+                            name="image"
+                            accept=".png,.jpg,.jpeg,.webp,image/jpeg,image/png,image/webp"
+                            hidden
+                        >
+
+                        <div id="imagePreview" class="image-preview"></div>
+
+                    </div>
+
+
+                    <!-- INCIDENT DESCRIPTION -->
+                    <div class="input-card">
+
+                        <div class="card-heading">
+                            <span class="heading-icon">▤</span>
+                            <h2>Incident Description</h2>
+                        </div>
+
+                        <label class="sr-only" for="description">
+                            Incident description
+                        </label>
+
+                        <textarea
+                            id="description"
+                            name="description"
+                            maxlength="500"
+                            placeholder="Describe the disaster, visible damage, affected people, infrastructure and rescue situation..."
+                            rows="5"
+                            required
+                        ></textarea>
+
+                        <div class="field-meta">
+
+                            <span>
+                                Be clear and factual. Maximum 500 characters.
+                            </span>
+
+                            <strong id="descriptionCount">
+                                0 / 500
+                            </strong>
+
+                        </div>
+
+
+                        <!-- OPTIONAL LOCATION -->
+                        <div class="location-field">
+
+                            <label for="location">
+                                Disaster Location
+                                <span>(Optional)</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="location"
+                                name="location"
+                                maxlength="160"
+                                placeholder="e.g. Mysuru, Karnataka"
+                            >
+
+                            <small>
+                                Used as incident context only.
+                                It does not affect model predictions.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ANALYZE BUTTON -->
+                <button
+                    type="submit"
+                    id="analyzeButton"
+                    class="primary-button"
+                >
+
+                    <span>✦</span>
+                    <span>Analyze Disaster</span>
+                    <span class="button-arrow">→</span>
+
+                </button>
+
+            </form>
+
+
+            <!-- LOADING -->
+            <div id="loadingMessage"
+                 class="loading-message"
+                 hidden>
+
+                <span class="spinner"></span>
+
+                Analyzing image and incident description…
+
+            </div>
+
+
+            <!-- ERROR -->
+            <div id="errorMessage"
+                 class="error-message"
+                 role="alert"
+                 hidden>
+            </div>
+
+        </section>
+
+        </section><!-- End New Assessment Page -->
+
+        <!-- ASSESSMENT RESULTS PAGE -->
+        <section class="page-view" id="resultsPage" hidden>
+
+        <!-- RESULTS SECTION -->
+        <section
+            id="resultsSection"
+            class="results-section panel"
+            hidden
+        >
+
+            <div id="consistencyWarning"
+                 class="consistency-warning"
+                 role="status"
+                 hidden>
+            </div>
+
+
+            <!-- RESULTS HEADER -->
+            <div class="results-heading">
+
+                <div>
+                    <div class="eyebrow">AI ASSESSMENT</div>
+                    <h2>Assessment Result</h2>
+                </div>
+
+                <span class="complete-pill">
+                    <span>✓</span>
+                    Analysis Completed
+                </span>
+
+            </div>
+
+
+
+            <!-- SUMMARY CARDS -->
+            <div class="summary-strip">
+
+                <div class="summary-item severity-summary">
+
+                    <span class="summary-icon">◉</span>
+
+                    <div>
+                        <small>Disaster Severity</small>
+                        <strong id="fusionPrediction">-</strong>
+                    </div>
+
+                </div>
+
+
+                <div class="summary-item">
+
+                    <span class="summary-icon">◌</span>
+
+                    <div>
+                        <small>Fusion Confidence</small>
+                        <strong id="fusionConfidence">-</strong>
+                    </div>
+
+                </div>
+
+
+                <div class="summary-item category-summary">
+
+                    <span class="summary-icon">▰</span>
+
+                    <div>
+                        <small>Humanitarian Category</small>
+                        <strong id="humanitarianCategory">-</strong>
+                    </div>
+
+                </div>
+
+
+                <div class="summary-item priority-summary">
+
+                    <span class="summary-icon">⬟</span>
+
+                    <div>
+                        <small>Emergency Priority</small>
+                        <strong id="priorityResult" class="priority-value">
+                            -
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- MODEL RESULTS -->
+            <div class="model-grid">
+
+
+                <!-- IMAGE MODEL -->
+                <article class="model-card image-model">
+
+                    <div class="model-title">
+                        <span>▣</span>
+                        <h3>Image Model</h3>
+                    </div>
+
+                    <p>
+                        Prediction:
+                        <strong id="imagePrediction">-</strong>
+                    </p>
+
+                    <p>
+                        Confidence:
+                        <strong id="imageModelConfidence">-</strong>
+                    </p>
+
+                    <div class="mini-track">
+                        <span id="imageConfidenceBar"></span>
+                    </div>
+
+                    <div class="extra-model-data">
+
+                        <small>Image relevance (MobileNetV2)</small>
+                        <strong id="imageRelevance">-</strong>
+
+                        <small id="imageRelevanceConfidence"></small>
+
+                        <small>Additional damage assessment</small>
+                        <strong id="mobileDamagePrediction">-</strong>
+
+                        <small id="mobileDamageConfidence"></small>
+
+                    </div>
+
+                </article>
+
+
+
+                <!-- TEXT MODEL -->
+                <article class="model-card text-model">
+
+                    <div class="model-title">
+                        <span>▤</span>
+                        <h3>Text Model</h3>
+                    </div>
+
+                    <p>
+                        Prediction:
+                        <strong id="textPrediction">-</strong>
+                    </p>
+
+                    <p>
+                        Confidence:
+                        <strong id="textModelConfidence">-</strong>
+                    </p>
+
+                    <div class="mini-track">
+                        <span id="textConfidenceBar"></span>
+                    </div>
+
+                    <small class="model-note">
+                        Based on the submitted incident description
+                    </small>
+
+                </article>
+
+
+
+                <!-- FUSION MODEL -->
+                <article class="model-card fusion-model">
+
+                    <div class="model-title">
+                        <span>◈</span>
+                        <h3>Fused (Multimodal) Result</h3>
+                    </div>
+
+                    <p>
+                        Prediction:
+                        <strong id="fusionCardPrediction">-</strong>
+                    </p>
+
+                    <p>
+                        Confidence:
+                        <strong id="fusionCardConfidence">-</strong>
+                    </p>
+
+                    <div class="mini-track">
+                        <span id="fusionConfidenceBar"></span>
+                    </div>
+
+                    <small class="model-note">
+                        Combines image and text model outputs
+                    </small>
+
+                </article>
+
+            </div>
+
+
+
+            <!-- GPU WARNING -->
+            <div
+                id="gpuConsistencyWarning"
+                class="consistency-warning secondary-warning"
+                role="status"
+                hidden
+            ></div>
+
+
+
+            <!-- AI EVIDENCE -->
+            <details class="evidence-panel" open>
+
+                <summary>
+                    <span class="summary-info">ⓘ</span>
+                    AI Evidence &amp; Assessment Explanation
+                </summary>
+
+                <div class="evidence-content">
+
+                    <div>
+
+                        <h3>Assessment Evidence</h3>
+
+                        <ul id="assessmentEvidence"></ul>
+
+                    </div>
+
+
+                    <div>
+
+                        <h3>Emergency Response Guidance</h3>
+
+                        <p id="priorityExplanation">-</p>
+
+                    </div>
+
+                </div>
+
+            </details>
+
+
+
+            <!-- PROBABILITY DISTRIBUTION -->
+            <div class="probability-grid">
+
+                <div class="probability-card">
+
+                    <h3>Image Model Confidence Distribution</h3>
+
+                    <p class="probability-description">
+                        Individual probabilities returned by the image model.
+                    </p>
+
+                    <div id="imageProbabilityResults"></div>
+
+                </div>
+
+
+                <div class="probability-card">
+
+                    <h3>Fusion Confidence Distribution</h3>
+
+                    <p class="probability-description">
+                        Individual probabilities returned by the multimodal model.
+                    </p>
+
+                    <div id="probabilityResults"></div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- HUMAN VERIFICATION -->
+            <div class="verification-panel">
+
+                <div class="verification-copy">
+
+                    <span class="verification-icon">♟</span>
+
+                    <div>
+                        <h3>Human Verification</h3>
+
+                        <p>
+                            Review the AI assessment and verify the incident
+                            using reliable on-ground information.
+                        </p>
+                    </div>
+
+                </div>
+
+                <span class="verification-note">
+                    Decision-support only · Not an automated emergency dispatch
+                </span>
+
+                <!-- HUMAN REVIEW CONTROLS -->
+                <div class="human-review-controls" id="humanReviewControls">
+
+                    <div class="review-status-row">
+
+                        <span class="review-status-label">
+                            Review Status
+                        </span>
+
+                        <strong id="reviewStatus"
+                                class="review-status-badge pending">
+                            Pending Review
+                        </strong>
+
+                    </div>
+
+                    <div class="review-actions">
+
+                        <button
+                            type="button"
+                            id="confirmAssessmentButton"
+                            class="review-action-button confirm-review-button"
+                        >
+                            ✓ Confirm Assessment
+                        </button>
+
+                        <button
+                            type="button"
+                            id="flagAssessmentButton"
+                            class="review-action-button flag-review-button"
+                        >
+                            ⚑ Flag for Review
+                        </button>
+
+                    </div>
+
+                    <p
+                        id="reviewMessage"
+                        class="review-message"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        </section><!-- End Assessment Results Page -->
+
+        <!-- HUMAN REVIEW PAGE -->
+        <section class="page-view" id="reviewPage" hidden>
+
+        <!-- HUMAN REVIEW DASHBOARD -->
+<section id="reviewDashboard"
+         class="dashboard-section panel"
+         aria-labelledby="reviewDashboardTitle">
+
+    <div class="results-heading">
+        <div>
+            <div class="eyebrow">ADMIN DASHBOARD</div>
+            <h2 id="reviewDashboardTitle">Human Review Dashboard</h2>
+            <p>Monitor assessment verification and review decisions.</p>
+        </div>
+
+        <button type="button" id="refreshReviewsButton"
+                class="review-action-button confirm-review-button">
+            ↻ Refresh
+        </button>
+    </div>
+
+    <!-- REVIEW SUMMARY -->
+    <div class="review-summary-grid">
+
+        <div class="review-stat-card">
+            <small>Total Assessments</small>
+            <strong id="totalReviews">0</strong>
+        </div>
+
+        <div class="review-stat-card">
+            <small>Confirmed</small>
+            <strong id="confirmedReviews">0</strong>
+        </div>
+
+        <div class="review-stat-card">
+            <small>Flagged</small>
+            <strong id="flaggedReviews">0</strong>
+        </div>
+
+        <div class="review-stat-card">
+            <small>Pending</small>
+            <strong id="pendingReviews">0</strong>
+        </div>
+
+    </div>
+
+    <!-- REVIEW RECORDS -->
+    <div class="dashboard-table-card">
+
+        <h3>Assessment Review Records</h3>
+
+        <p id="reviewDashboardMessage">
+            Review records will appear here.
+        </p>
+
+        <div class="dashboard-table-wrapper">
+            <table class="dashboard-table">
+
+                <thead>
+                    <tr>
+                        <th>Assessment ID</th>
+                        <th>Status</th>
+                        <th>Created At</th>
+                        <th>Reviewed At</th>
+                    </tr>
+                </thead>
+
+                <tbody id="reviewRecordsBody">
+                    <tr>
+                        <td colspan="4">Loading records...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+        </section><!-- End Human Review Page -->
+
+        <!-- MODEL PERFORMANCE PAGE -->
+        <section class="page-view" id="modelPage" hidden>
+
+<!-- MODEL PERFORMANCE DASHBOARD -->
+<section id="modelDashboard"
+         class="dashboard-section panel"
+         aria-labelledby="modelDashboardTitle">
+
+    <div class="results-heading">
+        <div>
+            <div class="eyebrow">MODEL EVALUATION</div>
+            <h2 id="modelDashboardTitle">Model Performance Dashboard</h2>
+            <p>Offline evaluation results from the project's dataset splits.</p>
+        </div>
+    </div>
+
+    <div class="performance-notice">
+        These are fixed offline evaluation metrics, not live accuracy
+        measurements. Validation and test results are shown separately.
+    </div>
+
+    <!-- VALIDATION METRICS -->
+    <div class="dashboard-table-card">
+
+        <h3>Validation Performance</h3>
+
+        <div class="dashboard-table-wrapper">
+            <table class="dashboard-table">
+
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Accuracy</th>
+                        <th>Macro F1</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+    <td>Image Model</td>
+    <td>63.81%</td>
+    <td>54.21%</td>
+</tr>
+<tr>
+    <td>Text Model</td>
+    <td>53.89%</td>
+    <td>45.20%</td>
+</tr>
+<tr class="highlight-model">
+    <td>Multimodal Fusion (71:29)</td>
+    <td>66.15%</td>
+    <td>56.64%</td>
+</tr>
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+    <!-- TEST METRICS -->
+    <div class="dashboard-table-card">
+
+        <h3>Test Performance</h3>
+
+        <div class="dashboard-table-wrapper">
+            <table class="dashboard-table">
+
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Accuracy</th>
+                        <th>Macro F1</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                   <tr>
+    <td>Image Model</td>
+    <td>61.07%</td>
+    <td>51.37%</td>
+</tr>
+<tr>
+    <td>Text Model</td>
+    <td>54.58%</td>
+    <td>47.08%</td>
+</tr>
+<tr class="highlight-model">
+    <td>Multimodal Fusion (71:29)</td>
+    <td>61.26%</td>
+    <td>51.49%</td>
+</tr>
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+    <p class="performance-footnote">
+        Note: Multimodal Fusion performs best on the validation split.
+        On the test split, its metrics are slightly below the Image Model.
+    </p>
+
+</section>
+
+        </section><!-- End Model Performance Page -->
+
+        <!-- ABOUT PAGE -->
+<section class="page-view" id="aboutPage" hidden>
+
+    <section class="dashboard-section panel">
+
+        <div class="results-heading">
+            <div>
+                <div class="eyebrow">ABOUT THE PROJECT</div>
+                <h2>About DisasterSense AI</h2>
+                <p>
+                    Multimodal Disaster Assessment & Emergency
+                    Response Prioritization System
+                </p>
+            </div>
+        </div>
+
+        <div class="model-card">
+            <h3>Project Overview</h3>
+            <p>
+                DisasterSense AI is an AI-powered decision-support
+                system designed to analyze disaster-related images
+                and textual descriptions to assess damage severity
+                and support emergency response prioritization.
+            </p>
+        </div>
+
+        <div class="model-card">
+            <h3>Project Objectives</h3>
+            <ul>
+                <li>Analyze disaster-related images.</li>
+                <li>Understand incident descriptions using text analysis.</li>
+                <li>Combine image and text predictions using multimodal fusion.</li>
+                <li>Estimate damage severity and emergency priority.</li>
+                <li>Support human verification of AI-generated assessments.</li>
+            </ul>
+        </div>
+
+        <div class="model-card">
+            <h3>Technology Stack</h3>
+            <ul>
+                <li><strong>Frontend:</strong> HTML, CSS and JavaScript</li>
+                <li><strong>Backend:</strong> Python and Flask</li>
+                <li><strong>Machine Learning:</strong> Image and text models with multimodal fusion</li>
+                <li><strong>Dataset:</strong> CrisisMMD</li>
+                <li><strong>Database:</strong> SQLite</li>
+            </ul>
+        </div>
+
+        <div class="model-card">
+            <h3>How It Works</h3>
+            <ol>
+                <li>Upload a disaster-related image.</li>
+                <li>Enter an incident description.</li>
+                <li>Optionally provide the disaster location.</li>
+                <li>The system analyzes the image and text.</li>
+                <li>Multimodal fusion generates an assessment.</li>
+                <li>The result is presented for human verification.</li>
+            </ol>
+        </div>
+
+        <div class="model-card">
+            <h3>Important Disclaimer</h3>
+            <p>
+                DisasterSense AI is an academic prototype and
+                decision-support system. Its predictions may
+                contain errors and must not replace professional
+                emergency assessment or official instructions.
+                All assessments require human verification.
+            </p>
+        </div>
+
+    </section>
+
+</section>
+<!-- END ABOUT PAGE -->
+
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+    "architecture": "EfficientNetB0",
+    "training_method": "Frozen",
+    "target": "Visible image damage severity",
+    "classes": [
+        "little_or_no_damage",
+        "mild_damage",
+        "severe_damage"
+    ],
+    "validation_accuracy": 0.6333973128598849,
+    "validation_macro_f1": 0.5423072808002996
+}
